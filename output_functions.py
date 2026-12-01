@@ -2965,8 +2965,10 @@ def build_high_scores_tid(high_scores: dict, skill_data: dict, buff_data: dict, 
 		"support_boonStrips": "Strips per Second", 
 		"extHealingStats_Healing": "Healing per Second", 
 		"extBarrierStats_Barrier": "Barrier per Second",
-		"statTarget_appliedCrowdControl": "Crowd Control-Out per Second", 
-		"defenses_receivedCrowdControl": "Crowd Control-In per Second",
+		"statTarget_appliedCrowdControl": "Crowd Control-Out per Second",
+		"statTarget_appliedCrowdControlDuration": "CC-Out Duration per Second",
+		"statTarget_appliedCrowdControlDownContribution": "CC-Out Down Contrib per Second",
+		"statTarget_appliedCrowdControlDurationDownContribution": "CC-Out Down Contrib Duration per Sec",
 	}
 
 	# Initialize the HTML components
@@ -3005,7 +3007,8 @@ def build_high_scores_tid(high_scores: dict, skill_data: dict, buff_data: dict, 
 			fight = fight.split("|")[0]
 
 
-			
+			if category in ["statTarget_appliedCrowdControlDuration", "statTarget_appliedCrowdControlDurationDownContribution"]:
+				score /= 1000
 			if category in ["statTarget_max", "totalDamageTaken_max"]:
 				skill_id = player.split("| ")[1]
 				if "s" + str(skill_id) in skill_data:

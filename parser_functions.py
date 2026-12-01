@@ -187,6 +187,9 @@ def get_fight_data(
 			"downedHealing": 0,
 			"barrier": 0,
 			"appliedCrowdControl": 0,
+			"appliedCrowdControlDuration": 0,
+			"appliedCrowdControlDownContribution": 0,
+			"appliedCrowdControlDurationDownContribution": 0,
 			"interrupts": 0,
 			"evaded_blocked": 0,
 			"receivedCrowdControl": 0
@@ -312,6 +315,21 @@ def get_fight_data(
 
 	player_data["appliedCrowdControl"] = stats.get(
 		"appliedCrowdControl",
+		0
+	)
+
+	player_data["appliedCrowdControlDuration"] = stats.get(
+		"appliedCrowdControlDuration",
+		0
+	)
+
+	player_data["appliedCrowdControlDownContribution"] = stats.get(
+		"appliedCrowdControlDownContribution",
+		0
+	)
+
+	player_data["appliedCrowdControlDurationDownContribution"] = stats.get(
+		"appliedCrowdControlDurationDownContribution",
 		0
 	)
 
@@ -1668,7 +1686,7 @@ def get_player_stats_targets(statsTargets: dict, name: str, profession: str, acc
 	Returns:
 		None
 	"""
-	fight_stats = ["killed", "downed", "downContribution", "appliedCrowdControl"]
+	fight_stats = ["killed", "downed", "downContribution", "appliedCrowdControl", "appliedCrowdControlDuration", "appliedCrowdControlDownContribution", "appliedCrowdControlDurationDownContribution"]
 	for stat in fight_stats:
 		fight_stat_value= 0
 		for target in statsTargets:
