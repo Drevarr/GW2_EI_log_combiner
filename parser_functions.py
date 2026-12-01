@@ -1947,14 +1947,17 @@ def get_teamcolor_count_by_fight(
 	for color in ("Red", "Green", "Blue"):
 		team_counts.setdefault(color, 0)
 		
-	seen = []
+	seen = set()
+
 	for target in targets:
 		if target["isFake"]:
 			continue
-		if target.get("account") in seen:
+
+		account = target.get("account")
+
+		if account and account in seen:
 			continue
-		if not target.get("notInSquad", True):
-			seen.append(target.get("account"))
+
 		count_target = (
 			target["activeTimes"][0]
 			if count_by == "activeTimes"
@@ -1963,6 +1966,9 @@ def get_teamcolor_count_by_fight(
 
 		if not count_target:
 			continue
+
+		if account:
+			seen.add(account)
 
 		team_id = target["teamID"]
 
@@ -2010,55 +2016,78 @@ def get_enemy_downed_and_killed_by_fight(fight_num: int, targets: dict, players:
 	top_stats['overall']['enemy_killed'] = top_stats['overall'].get('enemy_killed', 0) + enemy_killed
 
 def get_parties_by_fight(fight_num: int, players: list, blacklist: list) -> None:
-	"""
-	Organize players by party for a fight.
+    """
+    Organize players by party for a fight.
 
-	Args:
-		fight_num (int): The number of the fight.
-		players (list): The list of players in the fight.
-	"""
-	found_players = []
-	if fight_num not in top_stats["parties_by_fight"]:
-		top_stats["parties_by_fight"][fight_num] = {}
-	if fight_num not in top_stats["parties_survival"]:
-		top_stats["parties_survival"][fight_num] = {}
-	for player in players:
-		if player["account"] in blacklist:
-			continue
-		if player["notInSquad"]:
-			# Count players not in a squad
-			top_stats["fight"][fight_num]["non_squad_count"] += 1
-			continue
-		if player["name"] not in found_players:
-			top_stats["fight"][fight_num]["squad_count"] += 1
-			found_players.append(player["name"])
-		group = player["group"]
-		name = player["name"]
-		profession = player["profession"]
-		prof_name = profession+"|"+name
-		player_downCount = player["defenses"][0].get("downCount", 0)
-		player_deadCount = player["defenses"][0].get("deadCount", 0)
-		if group not in top_stats["parties_by_fight"][fight_num]:
-			# Create a new group if it doesn't exist
-			top_stats["parties_by_fight"][fight_num][group] = []
-		if group not in top_stats["parties_survival"][fight_num]:
-			top_stats["parties_survival"][fight_num][group] = {
-			"downCount": 0,
-			"deadCount": 0,
-			"groupCount": 0
-		}				
-		# Remove any previously recorded profession for this player.
-		party = top_stats["parties_by_fight"][fight_num][group]
-		party[:] = [
-			existing for existing in party
-			if existing.split("|", 1)[1] != name
-		]
-		# Add the player's current profession.
-		party.append(prof_name)
+    Args:
+        fight_num (int): The number of the fight.
+        players (list): The list of players in the fight.
+        blacklist (list): Accounts to exclude.
+    """
+    found_players = set()
+    found_group_players = {}
 
-		top_stats["parties_survival"][fight_num][group]["downCount"] += player_downCount
-		top_stats["parties_survival"][fight_num][group]["deadCount"] += player_deadCount
-		top_stats["parties_survival"][fight_num][group]["groupCount"] += 1
+    if fight_num not in top_stats["parties_by_fight"]:
+        top_stats["parties_by_fight"][fight_num] = {}
+
+    if fight_num not in top_stats["parties_survival"]:
+        top_stats["parties_survival"][fight_num] = {}
+
+    for player in players:
+        account = player["account"]
+
+        if account in blacklist:
+            continue
+
+        if player["notInSquad"]:
+            top_stats["fight"][fight_num]["non_squad_count"] += 1
+            continue
+
+        # Count unique accounts across the entire squad.
+        if account not in found_players:
+            top_stats["fight"][fight_num]["squad_count"] += 1
+            found_players.add(account)
+
+        group = player["group"]
+        name = player["name"]
+        profession = player["profession"]
+        prof_name = profession + "|" + name
+
+        player_downCount = player["defenses"][0].get("downCount", 0)
+        player_deadCount = player["defenses"][0].get("deadCount", 0)
+
+        if group not in top_stats["parties_by_fight"][fight_num]:
+            top_stats["parties_by_fight"][fight_num][group] = []
+
+        if group not in top_stats["parties_survival"][fight_num]:
+            top_stats["parties_survival"][fight_num][group] = {
+                "downCount": 0,
+                "deadCount": 0,
+                "groupCount": 0
+            }
+
+        # Track unique accounts per group.
+        if group not in found_group_players:
+            found_group_players[group] = set()
+
+        if account not in found_group_players[group]:
+            found_group_players[group].add(account)
+            top_stats["parties_survival"][fight_num][group]["groupCount"] += 1
+
+        # Remove any previously recorded profession for this character.
+        party = top_stats["parties_by_fight"][fight_num][group]
+        party[:] = [
+            existing for existing in party
+            if existing.split("|", 1)[1] != name
+        ]
+
+        # Add the current profession.
+        party.append(prof_name)
+
+        # Accumulate survival statistics for every profession entry.
+        survival = top_stats["parties_survival"][fight_num][group]
+        survival["downCount"] += player_downCount
+        survival["deadCount"] += player_deadCount
 
 def get_stat_by_key(fight_num: int, player: dict, stat_category: str, name_prof: str, dbuser) -> None:
 	"""

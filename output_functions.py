@@ -748,9 +748,9 @@ def build_fight_summary(top_stats: dict, fight_data_charts, caption: str, tid_da
 	header = "|thead-dark table-caption-top table-hover|k\n"
 	header += f"| {caption} |c\n"
 	if fight_data_charts:
-		header += "|!# |!Fight Link | !Duration | !Squad | !Allies | !Enemy | !R/G/B | !{{DownedEnemy}} | !{{killed}} | !{{DownedAlly}} | !{{DeadAlly}} | !{{Damage}} | !{{Damage Taken}} | !{{damageBarrier}} | !{{damageBarrier}} % | !{{damageShield}} | !{{damageShield}} % |Log POV|!Fight Chart|h"
+		header += "|!# |!Fight Link | !Duration | !Squad | !Allies | !Enemy | !R/G/B/U | !{{DownedEnemy}} | !{{killed}} | !{{DownedAlly}} | !{{DeadAlly}} | !{{Damage}} | !{{Damage Taken}} | !{{damageBarrier}} | !{{damageBarrier}} % | !{{damageShield}} | !{{damageShield}} % |Log POV|!Fight Chart|h"
 	else:
-		header += "|!# |!Fight Link | !Duration | !Squad | !Allies | !Enemy | !R/G/B | !{{DownedEnemy}} | !{{killed}} | !{{DownedAlly}} | !{{DeadAlly}} | !{{Damage}} | !{{Damage Taken}} | !{{damageBarrier}} | !{{damageBarrier}} % | !{{damageShield}} | !{{damageShield}} % |Log POV|h"
+		header += "|!# |!Fight Link | !Duration | !Squad | !Allies | !Enemy | !R/G/B/U | !{{DownedEnemy}} | !{{killed}} | !{{DownedAlly}} | !{{DeadAlly}} | !{{Damage}} | !{{Damage Taken}} | !{{damageBarrier}} | !{{damageBarrier}} % | !{{damageShield}} | !{{damageShield}} % |Log POV|h"
 
 	rows.append(header)
 
@@ -807,10 +807,11 @@ def build_fight_summary(top_stats: dict, fight_data_charts, caption: str, tid_da
 		red_count = top_stats["team_color_counts"][fight_num]['Red']
 		green_count = top_stats["team_color_counts"][fight_num]['Green']
 		blue_count = top_stats["team_color_counts"][fight_num]['Blue']
+		unk_count = top_stats["team_color_counts"][fight_num].get('Unk', 0) 
 		log_POV = f'<span data-tooltip="{recordedAccountBy}">{recorded_by}</span>'
 		row += f"|{fight_num} |{fight_link} | {fight_data['fight_duration']}| {fight_data['squad_count']} | {fight_data['non_squad_count']} | {fight_data['enemy_count']} "
 		#row += f"| {fight_data['enemy_Red']}/{fight_data['enemy_Green']}/{fight_data['enemy_Blue']} | {downed} | {killed} "
-		row += f"| {red_count}/{green_count}/{blue_count} | {downed} | {killed} "
+		row += f"| {red_count}/{green_count}/{blue_count}/{unk_count} | {downed} | {killed} "
 		row += f"| {def_down} | {def_dead} | {dmg_out:,}| {damage_taken:,}"
 		row += f"| {def_barrier:,}| {def_barrier_pct:.2f}%| {fight_shield_damage:,}"
 		# Calculate the shield damage percentage
