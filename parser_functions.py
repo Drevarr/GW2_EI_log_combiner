@@ -1946,11 +1946,15 @@ def get_teamcolor_count_by_fight(
 	# Ensure all team colors exist, even if their count is zero.
 	for color in ("Red", "Green", "Blue"):
 		team_counts.setdefault(color, 0)
-
+		
+	seen = []
 	for target in targets:
 		if target["isFake"]:
 			continue
-
+		if target.get("account") in seen:
+			continue
+		if not target.get("notInSquad", True):
+			seen.append(target.get("account"))
 		count_target = (
 			target["activeTimes"][0]
 			if count_by == "activeTimes"
