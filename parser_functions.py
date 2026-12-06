@@ -46,6 +46,10 @@ player_minion_damage_mitigation = {}
 
 #siege skills
 siege_skills = config.siege_skill_ids
+SIEGE_MINIONS = {
+    "Cannon", "Cataput", "Balista", "Arrow Cart",
+    "Trebuchet", "Siege Golem", "Flame Ram"
+}
 #db skills
 db_skill_ids = config.dragon_banner_skill_ids
 
@@ -903,6 +907,18 @@ def check_dragon_banner(rotation):
 		for skill in rotation
 	)
 
+def check_siege_skills(rotation):
+	return any(
+		int(skill.get('id')) in siege_skills
+		for skill in rotation
+	)
+
+def check_siege_minions(minions):
+    return next(
+        (minion["name"] for minion in minions if minion["name"] in SIEGE_MINIONS),
+        None
+    )
+
 def update_high_score(stat_name: str, key: str, value: float) -> None:
 	"""
 	Update the high scores dictionary with a new value if it is higher than the current lowest value.
@@ -1154,7 +1170,7 @@ def get_player_fight_dps(dpsTargets: dict, name: str, profession: str, account: 
 		target_damage += target[0]["damage"]
 
 	target_damage = round(target_damage / fight_time,2)
-	if dbuser is not True:
+	if not dbuser:
 		update_high_score(
 			"fight_dps",
 			"{{"+profession+"}}"+name+"-"+str(account)+"-"+str(fight_num)+"-DPS",
@@ -1694,7 +1710,7 @@ def get_player_stats_targets(statsTargets: dict, name: str, profession: str, acc
 				fight_stat_value += target[0][stat]
 
 		fight_stat_value = round(fight_stat_value / fight_time, 3)
-		if dbuser is not True:
+		if not dbuser:
 			update_high_score(f"statTarget_{stat}", "{{"+profession+"}}"+name+"-"+str(account)+"-"+str(fight_num)+"-"+stat, fight_stat_value)	
 
 def get_total_shield_damage(fight_data: dict) -> int:
@@ -2128,7 +2144,7 @@ def get_stat_by_key(fight_num: int, player: dict, stat_category: str, name_prof:
 			value = 0
 		if stat in config.high_scores:
 			high_score_value = round(value / active_time_seconds, 3) if active_time_seconds > 0 else 0
-			if dbuser is not True:
+			if not dbuser:
 				update_high_score(
 					f"{stat_category}_{stat}",
 					f"{{{{{player['profession']}}}}}{player['name']}-{get_player_account(player)}-{str(fight_num)} | {stat}",
@@ -2188,7 +2204,7 @@ def get_stat_by_target_and_skill(fight_num: int, player: dict, stat_category: st
 					top_stats['overall'][stat_category][skill_id] = {}
 					
 				for stat, value in skill.items():
-					if stat == 'max' and dbuser is not True and int(skill_id) not in siege_skills:
+					if stat == 'max' and not dbuser and int(skill_id) not in siege_skills:
 						update_high_score(f"statTarget_{stat}", "{{"+player["profession"]+"}}"+player["name"]+"-"+get_player_account(player)+"-"+str(fight_num)+"-"+str(index)+" | "+str(skill_id), value)
 						if value > top_stats['player'][name_prof][stat_category][skill_id].get(stat, 0):
 							top_stats['player'][name_prof][stat_category][skill_id][stat] = value
@@ -2288,7 +2304,7 @@ def get_stat_by_skill(fight_num: int, player: dict, stat_category: str, name_pro
 				continue
 
 			# Update high score tracking
-			if stat == "max" and int(skill_id) not in siege_skills and dbuser is not True:
+			if stat == "max" and int(skill_id) not in siege_skills and not dbuser:
 				update_high_score(
 					f"{stat_category}_{stat}",
 					f"{{{{{player['profession']}}}}}{player['name']}-{get_player_account(player)}-{fight_num} | {skill_id}",
@@ -3913,11 +3929,15 @@ def parse_file(file_path, fight_num, guild_data, fight_data_charts, blacklist):
 		# store last party the player was a member
 		top_stats['player'][name_prof]['last_party'] = group
 
-		db_user = check_dragon_banner(player.get("rotation", []))
+		dragon_banner = check_dragon_banner(player.get("rotation", []))
+		siege_skill = check_siege_skills(player.get("rotation", []))
+		siege_minion = check_siege_minions(player.get("minions", []))
+
+		db_user = siege_minion or dragon_banner or siege_skill
 
 		get_fight_data(player, fight_num, fight_data)
 		
-		if db_user is not True:
+		if not db_user:
 			check_burst1S_high_score(fight_data, player, fight_num)
 
 		get_firebrand_pages(player, name_prof, name, account,fight_duration_ms)
