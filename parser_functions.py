@@ -47,9 +47,9 @@ player_minion_damage_mitigation = {}
 #siege skills
 siege_skills = config.siege_skill_ids
 SIEGE_MINIONS = {
-    "Cannon", "Cataput", "Balista", "Arrow Cart",
-    "Trebuchet", "Siege Golem", "Flame Ram"
-}
+    "Cannon", "Balista", "Arrow Cart",
+    "Trebuchet", "Siege Golem"
+} #Removed Flame Ram and Catapult from siege minions checks
 #db skills
 db_skill_ids = config.dragon_banner_skill_ids
 
