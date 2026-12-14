@@ -3628,8 +3628,8 @@ def get_illusion_of_life_data(players: dict, durationMS: int) -> None:
 				if item['id'] in [10244, 10346]:
 					for caster in item['buffData'][0]['generated']:
 						caster_name = caster
-						caster_generated = item['buffData'][0]['generated'][caster]
-						caster_wasted = item['buffData'][0]['wasted'][caster_name]
+						caster_generated = item['buffData'][0]['generated'].get(caster, 0)
+						caster_wasted = item['buffData'][0]['wasted'].get(caster_name, 0)
 					
 						if caster_name not in IOL_revive:
 							IOL_revive[caster_name] = {
