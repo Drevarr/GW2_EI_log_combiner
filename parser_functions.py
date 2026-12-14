@@ -743,12 +743,12 @@ def determine_clone_usage(player, skill_map, mesmer_shatter_skills):
 		for timestamp in player['activeClones']:
 			active_clones[timestamp[0]] = timestamp[1]
 	if player['profession'] == "Virtuoso":
-		for buff in player["buffUptimesActive"]:
+		for buff in player["buffUptimes"]: #was buffUptimeActve
 			if buff['id'] == -25:
 				for timestamp in buff['states']:
 					active_clones[timestamp[0]] = timestamp[1]
 	if player['profession'] == "Troubadour":
-		for buff in player["buffUptimesActive"]:
+		for buff in player["buffUptimes"]: #was buffUptimeActve
 			if buff['id'] == -70:
 				for timestamp in buff['states']:
 					active_clones[timestamp[0]] = timestamp[1]					
@@ -1391,7 +1391,7 @@ def get_stacking_uptime_data(player, damagePS, duration, fight_ticks, blacklist)
 
 	player_combat_breakpoints = get_combat_time_breakpoints(player)
 
-	for item in player['buffUptimesActive']:
+	for item in player['buffUptimes']:  #was buffUptimesActive
 		buffId = "b"+str(item['id'])	
 		if buffId not in boons:
 			continue
@@ -2437,7 +2437,7 @@ def get_buff_uptimes(fight_num: int, player: dict, group: str, stat_category: st
 	for buff in player[stat_category]:
 		buff_id = 'b'+str(buff['id'])
 		if buff_id in ResistanceBuff:
-			resist_state = buff['states']
+			resist_state = buff.get('states', [])
 			resist_data = get_buff_states(resist_state)
 			break
 
@@ -2445,8 +2445,8 @@ def get_buff_uptimes(fight_num: int, player: dict, group: str, stat_category: st
 		buff_id = 'b'+str(buff['id'])
 		buff_uptime_ms = buff['buffData'][0]['uptime'] * fight_duration / 100
 		buff_presence = buff['buffData'][0]['presence']
-		state_changes = len(buff['states'])//2
-		buff_state = buff['states']
+		buff_state = buff.get('states', {})
+		state_changes = len(buff_state)//2
 		state_data = get_buff_states(buff_state)
 
 		if buff_id not in top_stats['player'][name_prof][stat_category]:
